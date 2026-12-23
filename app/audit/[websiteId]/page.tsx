@@ -7,7 +7,7 @@ import {
   CauseChips, Delta, ExplanationPanel, IssueTitle, LEVEL, Level, ProgressBar, ScoreDial, ScoreHistory, SettingsDialog, SeverityChip, ExternalUrl,
 } from "@/components/site-audit";
 import { StatusIcon } from "@/components/score";
-import { Banner, Button, Card, ErrorText, brandLink, selectClass } from "@/components/ui";
+import { Banner, Button, Card, ErrorText, Panel, brandLink, selectClass } from "@/components/ui";
 import { useWebsite } from "@/hooks/use-crawl";
 import { useCurrentProject } from "@/hooks/use-projects";
 import { exportUrl, useAudit, useAudits, useCancelAudit, useDownload, useStartAudit } from "@/hooks/use-site-audit";
@@ -155,7 +155,8 @@ function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; h
 
   return (
     <>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Panel label="Main indicators">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Site health">
           <div className="flex flex-wrap items-center justify-between gap-6">
             {a.score !== null && o.band && <ScoreDial score={a.score} band={o.band} previous={a.previousScore} />}
@@ -166,7 +167,7 @@ function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; h
           </div>
         </Card>
         <Card title="Overview">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
             <Counter label="Pages crawled" value={c.pagesCrawled} />
             <Counter label="Critical errors" value={c.critical} tone={c.critical ? "red" : "green"} sub={c.newCritical ? `${c.newCritical} new` : undefined} />
             <Counter label="Warnings" value={c.warnings} tone="amber" />
@@ -179,6 +180,7 @@ function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; h
           <LimitsNote o={o} />
         </Card>
       </div>
+      </Panel>
 
       {o.topIssues.length > 0 && (
         <Card title="Top SEO issues" action={<span className="text-[11.5px] text-ink3">Ranked by impact × pages affected</span>}>
@@ -322,11 +324,11 @@ function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; h
 const COUNTER_TONE = { red: "text-red", amber: "text-amber", blue: "text-blue", green: "text-green" } as const;
 
 function Counter({ label, value, tone, sub, href }: { label: string; value: number; tone?: keyof typeof COUNTER_TONE; sub?: string; href?: string }) {
-  const v = <span className={`font-mono text-[20px] ${tone ? COUNTER_TONE[tone] : "text-ink"}`}>{fmtInt(value)}</span>;
+  const v = <span className={`text-[26px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${tone ? COUNTER_TONE[tone] : "text-ink"}`}>{fmtInt(value)}</span>;
   return (
     <div>
-      <dt className="text-[11.5px] text-ink3">{label}</dt>
-      <dd className="mt-0.5">
+      <dt className="text-[12px] font-medium text-ink2">{label}</dt>
+      <dd className="mt-1.5">
         {href ? <Link href={href} className="no-underline hover:underline">{v}</Link> : v}
         {sub && <span className="ml-1.5 text-[11.5px] text-red">{sub}</span>}
       </dd>

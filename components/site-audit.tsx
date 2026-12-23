@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BAND_COLOR, BAND_TEXT, BandLegend, StatusIcon, TINT, type BandKey, type StatusKind } from "@/components/score";
-import { Button, Chip, ErrorText, Field } from "@/components/ui";
+import { Button, Chip, DeltaPill, ErrorText, Field } from "@/components/ui";
 import { useAuditSettings, useFixGuide, useSaveAuditSettings } from "@/hooks/use-site-audit";
 import { fmtInt } from "@/lib/format";
 import type { AuditCheck, AuditDifficulty, AuditImpact, AuditSettings, AuditSeverity, CheckColumn } from "@/lib/types";
@@ -65,46 +65,62 @@ export function IssueTitle({ check, count }: { check: Pick<AuditCheck, "unit" | 
 }
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Health score ring with the 70 / 90 band boundaries marked; the band is also written out. */
+/** The gauge's three band segments in score units: 0–69 red, 70–89 amber, 90–100 green. */
+const GAUGE_SEGMENTS: { key: BandKey; from: number; to: number }[] = [
+  { key: "structural", from: 0, to: 70 },
+  { key: "quick_fixes", from: 70, to: 90 },
+  { key: "sound", from: 90, to: 100 },
+];
+
+/** Health score gauge: a 270° arc split into the red / amber / green bands, filled up to the score with a marker on it
+ *  (the score's own band at full strength, bands already passed softer, bands not reached faint);
+ *  the band is also written out, and the change since the last audit is a delta pill. */
 export function ScoreDial({ score, band, previous }: { score: number; band: { key: BandKey; label: string }; previous: number | null }) {
   const r = 52;
   const c = 2 * Math.PI * r;
-  const arc = 0.75; // 270° gauge
-  const tick = (v: number) => {
-    const a = (135 + 270 * (v / 100)) * (Math.PI / 180);
-    return { x1: 64 + Math.cos(a) * 44, y1: 64 + Math.sin(a) * 44, x2: 64 + Math.cos(a) * 60, y2: 64 + Math.sin(a) * 60 };
-  };
+  const span = c * 0.75; // 270° gauge
+  const gap = 1.6; // score units between segments
+  const seg = (from: number, to: number) => ({
+    strokeDasharray: `${Math.max(0, (span * (to - from)) / 100)} ${c}`,
+    strokeDashoffset: -(span * from) / 100,
+  });
+  const angle = (135 + 270 * (score / 100)) * (Math.PI / 180);
+  const marker = { x: 64 + Math.cos(angle) * r, y: 64 + Math.sin(angle) * r };
   return (
     <div className="flex items-center gap-5">
-      <svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label={`Site health ${score} out of 100: ${band.label}`}>
-        <circle cx="64" cy="64" r={r} fill="none" stroke="var(--track)" strokeWidth="10" strokeDasharray={`${c * arc} ${c}`} strokeLinecap="round" transform="rotate(135 64 64)" />
-        <circle
-          cx="64" cy="64" r={r} fill="none" stroke={BAND_COLOR[band.key]} strokeWidth="10" strokeLinecap="round" transform="rotate(135 64 64)"
-          strokeDasharray={`${c * arc * (score / 100)} ${c}`}
-        />
-        {[70, 90].map((v) => (
-          <line key={v} {...tick(v)} stroke="var(--card)" strokeWidth="2" />
-        ))}
-        <text x="64" y="66" textAnchor="middle" className="fill-ink" style={{ font: "600 32px var(--font-sans)" }}>
+      <svg width="132" height="132" viewBox="0 0 128 128" role="img" aria-label={`Site health ${score} out of 100: ${band.label}`}>
+        <g transform="rotate(135 64 64)" fill="none" strokeWidth="11">
+          {GAUGE_SEGMENTS.map((s) => {
+            const from = s.from + (s.from ? gap / 2 : 0);
+            const to = s.to - (s.to < 100 ? gap / 2 : 0);
+            return (
+              <g key={s.key} stroke={BAND_COLOR[s.key]}>
+                <circle cx="64" cy="64" r={r} opacity="0.2" {...seg(from, to)} />
+                {score > from && (
+                  <circle cx="64" cy="64" r={r} opacity={s.key === band.key ? 1 : 0.45} {...seg(from, Math.min(to, score))} />
+                )}
+              </g>
+            );
+          })}
+        </g>
+        <circle cx={marker.x} cy={marker.y} r="6.5" fill="var(--card)" stroke={BAND_COLOR[band.key]} strokeWidth="3" />
+        <text x="64" y="68" textAnchor="middle" className="fill-ink" style={{ font: "700 34px var(--font-sans)", letterSpacing: "-0.03em" }}>
           {score}
         </text>
-        <text x="64" y="86" textAnchor="middle" className="fill-ink3" style={{ font: "11px var(--font-sans)" }}>
+        <text x="64" y="88" textAnchor="middle" className="fill-ink3" style={{ font: "11px var(--font-sans)" }}>
           / 100
         </text>
       </svg>
       <div>
         <div className="text-[12px] text-ink3">Site health</div>
-        <div className={`mt-0.5 text-[15px] font-medium ${BAND_TEXT[band.key]}`}>{band.label}</div>
+        <div className={`mt-0.5 text-[16px] font-semibold ${BAND_TEXT[band.key]}`}>{band.label}</div>
         {previous !== null && (
-          <div className="mt-1 font-mono text-[12.5px] text-ink2">
-            {previous} → {score}{" "}
-            <span className={score >= previous ? "text-green" : "text-red"}>
-              ({score >= previous ? "+" : ""}
-              {score - previous})
-            </span>
+          <div className="mt-1.5 flex items-center gap-2 text-[12px] text-ink3">
+            <DeltaPill value={score - previous} title={`${previous} → ${score}`} />
+            since last audit
           </div>
         )}
-        <BandLegend className="mt-2.5" />
+        <BandLegend className="mt-2.5" bar={false} />
       </div>
     </div>
   );

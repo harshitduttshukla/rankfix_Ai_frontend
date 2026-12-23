@@ -22,7 +22,7 @@ export function Footer() {
                       {l.label} <span aria-hidden="true">↗</span>
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
-                  ) : l.href.startsWith("#") ? (
+                  ) : l.href.includes("#") ? (
                     <a href={l.href} className="text-[15px] tracking-[-0.015em] text-lp-ink2 no-underline transition-colors hover:text-lp-ink">{l.label}</a>
                   ) : (
                     <Link href={l.href} className="text-[15px] tracking-[-0.015em] text-lp-ink2 no-underline transition-colors hover:text-lp-ink">{l.label}</Link>

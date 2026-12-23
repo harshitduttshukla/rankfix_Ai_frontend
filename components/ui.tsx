@@ -40,7 +40,7 @@ export const selectClass = "rounded-[5px] border border-line bg-card px-2 py-1.5
 
 export function Card({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-line bg-card">
+    <section className="rounded-xl border border-card-br bg-card">
       {title && (
         <header className="flex flex-wrap items-center gap-2.5 border-b border-line2 px-[15px] py-[11px]">
           <h3 className="min-w-[140px] flex-1">{title}</h3>
@@ -49,6 +49,34 @@ export function Card({ title, action, children }: { title?: string; action?: Rea
       )}
       <div className="p-[15px]">{children}</div>
     </section>
+  );
+}
+
+/** A labelled group of related cards: a pale emerald panel in light mode, a near-black one in dark mode. */
+export function Panel({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-2xl border border-panel-br bg-panel p-2.5 sm:p-3.5 ${className}`}>
+      <h2 className="mb-2.5 px-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-label">{label}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Change against the previous audit as a tinted pill with an arrow: green when it went the good way, red when not, grey when flat. */
+export function DeltaPill({ value, suffix = "", goodWhen = "up", title }: { value: number; suffix?: string; goodWhen?: "up" | "down"; title?: string }) {
+  const flat = value === 0;
+  const good = goodWhen === "up" ? value > 0 : value < 0;
+  const tone = flat ? "bg-rest-bg text-rest" : good ? "bg-green-bg text-green" : "bg-red-bg text-red";
+  const path = flat ? "M5 12h14" : value > 0 ? "M3 17l6-6 4 4 8-8M15 7h6v6" : "M3 7l6 6 4-4 8 8M15 17h6v-6";
+  return (
+    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] font-medium tabular-nums ${tone}`}>
+      <svg aria-hidden viewBox="0 0 24 24" className="size-[13px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={path} />
+      </svg>
+      {value > 0 ? "+" : value < 0 ? "−" : ""}
+      {Math.abs(value)}
+      {suffix}
+    </span>
   );
 }
 

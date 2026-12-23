@@ -5,6 +5,8 @@ import { ArrowLink, Container, Heading, MonoLabel, Section } from "./primitives"
 /** Renders nothing until BLOG.posts has real entries. */
 export function Blog() {
   if (!BLOG.posts.length) return null;
+  const posts = BLOG.posts.slice(0, 3);
+  const cols = posts.length === 1 ? "" : posts.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
   return (
     <Section labelledBy="blog-title">
       <Container className="lp-lane">
@@ -12,8 +14,8 @@ export function Blog() {
           <Heading id="blog-title">{BLOG.title}</Heading>
           <ArrowLink href={BLOG.allPosts.href}>{BLOG.allPosts.label}</ArrowLink>
         </div>
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-xl border border-lp-line bg-lp-line md:grid-cols-3">
-          {BLOG.posts.slice(0, 3).map((p) => (
+        <ul className={`mt-12 grid gap-px overflow-hidden rounded-xl border border-lp-line bg-lp-line ${cols}`}>
+          {posts.map((p) => (
             <li key={p.href} className="bg-lp-bg">
               <Link href={p.href} className="group block h-full p-6 no-underline transition-colors hover:bg-lp-panel">
                 <MonoLabel>{p.date}</MonoLabel>

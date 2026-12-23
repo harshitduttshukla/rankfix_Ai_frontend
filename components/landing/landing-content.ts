@@ -3,6 +3,8 @@
  * Keep it plain and concrete: what the user does, what they get. Numbers in mockups are example data.
  */
 
+import { fmtPostDate, POST_META, postPath } from "@/lib/blog-posts";
+
 export const SITE = {
   name: "RankFix AI",
   title: "RankFix AI: fix the pages that are close to ranking",
@@ -12,11 +14,11 @@ export const SITE = {
 };
 
 export const NAV = [
-  { href: "#free-check", label: "Free check" },
-  { href: "#audit", label: "Audit" },
-  { href: "#opportunities", label: "Opportunities" },
-  { href: "#approvals", label: "Approvals" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "/#free-check", label: "Free check" },
+  { href: "/#audit", label: "Audit" },
+  { href: "/#opportunities", label: "Opportunities" },
+  { href: "/#approvals", label: "Approvals" },
+  { href: "/#pricing", label: "Pricing" },
 ] as const;
 
 export const HERO = {
@@ -224,11 +226,11 @@ export const PRICING_COPY = {
   cta: { label: "Start free during early access", href: "/register" },
 };
 
-/** Leave empty to hide the blog section and its nav link until real posts exist. */
+/** Filled from lib/blog-posts.ts; the blog section and its nav link hide when there are no posts. */
 export const BLOG = {
   title: "From the blog",
   allPosts: { label: "All posts", href: "/blog" },
-  posts: [] as { title: string; date: string; href: string }[],
+  posts: POST_META.map((p) => ({ title: p.title, date: fmtPostDate(p.published), href: postPath(p.slug) })),
 };
 
 export const FAQ = {
@@ -270,8 +272,8 @@ export const FINAL_CTA = {
 export const FOOTER = {
   tagline: "Search Console evidence, AI drafts, human approval.",
   groups: [
-    { title: "Product", links: [{ label: "Free SEO check", href: "#free-check" }, { label: "Audit", href: "#audit" }, { label: "Opportunities", href: "#opportunities" }, { label: "Approvals", href: "#approvals" }, { label: "Pricing", href: "#pricing" }] },
+    { title: "Product", links: [{ label: "Free SEO check", href: "/#free-check" }, { label: "Audit", href: "/#audit" }, { label: "Opportunities", href: "/#opportunities" }, { label: "Approvals", href: "/#approvals" }, { label: "Pricing", href: "/#pricing" }] },
     { title: "Account", links: [{ label: "Sign in", href: "/login" }, { label: "Create account", href: "/register" }] },
-    { title: "Resources", links: [{ label: "Docs", href: SITE.docsUrl, external: true }, { label: "FAQ", href: "#faq" }] },
+    { title: "Resources", links: [{ label: "Docs", href: SITE.docsUrl, external: true }, { label: "Blog", href: "/blog" }, { label: "FAQ", href: "/#faq" }] },
   ],
 };
