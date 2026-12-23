@@ -6,14 +6,19 @@ import { Container } from "./primitives";
 export function Footer() {
   return (
     <footer className="border-t border-lp-line">
-      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:py-20">
+      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.15fr_1fr_1fr] lg:py-20">
         <div>
           <Wordmark size="lg" accent="text-brand" />
           <p className="mt-5 max-w-[20rem] text-[15px] leading-relaxed text-lp-ink3">{FOOTER.tagline}</p>
         </div>
         {FOOTER.groups.map((g) => (
           <nav key={g.title} aria-label={g.title}>
-            <h2 className="lp-eyebrow text-[11.5px]">{g.title}</h2>
+            <h2 className="lp-eyebrow flex flex-wrap items-center gap-2 text-[11.5px]">
+              {g.title}
+              {"note" in g && g.note && (
+                <span className="rounded-full border border-green-br bg-green-bg px-2 py-px font-sans text-[10.5px] normal-case tracking-normal text-green">{g.note}</span>
+              )}
+            </h2>
             <ul className="mt-5 space-y-3">
               {g.links.map((l) => (
                 <li key={l.label}>

@@ -273,6 +273,23 @@ export const FOOTER = {
   tagline: "Search Console evidence, AI drafts, human approval.",
   groups: [
     { title: "Product", links: [{ label: "Free SEO check", href: "/#free-check" }, { label: "Audit", href: "/#audit" }, { label: "Opportunities", href: "/#opportunities" }, { label: "Approvals", href: "/#approvals" }, { label: "Pricing", href: "/#pricing" }] },
+    {
+      // Everything here is part of the free one-page check (/api/public/free-audits): no account needed. Each link opens the check form.
+      title: "Free tools",
+      note: "No sign-up",
+      links: [
+        { label: "SEO score and grade", href: "/#free-check" },
+        { label: "Meta tag checker", href: "/#free-check" },
+        { label: "Broken link checker", href: "/#free-check" },
+        { label: "Core Web Vitals check", href: "/#free-check" },
+        { label: "Schema checker", href: "/#free-check" },
+        { label: "Alt text checker", href: "/#free-check" },
+        { label: "Mobile-friendly check", href: "/#free-check" },
+        { label: "E-E-A-T check", href: "/#free-check" },
+        { label: "AI search readiness", href: "/#free-check" },
+        { label: "PDF SEO report", href: "/#free-check" },
+      ],
+    },
     { title: "Account", links: [{ label: "Sign in", href: "/login" }, { label: "Create account", href: "/register" }] },
     { title: "Resources", links: [{ label: "Docs", href: SITE.docsUrl, external: true }, { label: "Blog", href: "/blog" }, { label: "FAQ", href: "/#faq" }] },
   ],
