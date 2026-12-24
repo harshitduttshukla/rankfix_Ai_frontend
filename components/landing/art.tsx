@@ -80,7 +80,7 @@ export function QueryFlowArt({ label }: { label: string }) {
         <text x="352" y="392" className="fill-lp-ink3">position</text>
         <text x="420" y="392" className="fill-lp-ink2">11.4</text>
         <text x="452" y="392" className="fill-lp-ink3">→</text>
-        <text x="470" y="392" className="fill-lp-good lp-pulse" style={{ animationDuration: "6s" }}>fix drafted</text>
+        <text x="470" y="392" className="fill-lp-good lp-pulse" style={{ animationDuration: "6s" }}>fix found</text>
       </g>
     </svg>
   );

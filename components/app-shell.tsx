@@ -19,8 +19,16 @@ const NAV_GROUPS = [
       { href: "/optimization/history", label: "History", soon: true },
     ],
   },
-  { label: "Settings", items: [{ href: "/settings/gsc", label: "Search Console" }] },
+  {
+    label: "Settings",
+    items: [
+      { href: "/settings/gsc", label: "Search Console" },
+      { href: "/settings/billing", label: "Billing" },
+    ],
+  },
 ];
+/** Shown only to platform admins; the server refuses everyone else regardless. */
+const ADMIN_GROUP = { label: "Admin", items: [{ href: "/admin/billing", label: "Billing admin" }] };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -57,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         {projectSelect && <div className="border-b border-line2 px-[17px] py-[11px]">{projectSelect}</div>}
         <nav className="px-[9px] pb-[30px] pt-[10px]">
-          {NAV_GROUPS.map((group) => (
+          {[...NAV_GROUPS, ...(me.data.user.isPlatformAdmin ? [ADMIN_GROUP] : [])].map((group) => (
             <div key={group.label} className="mt-[13px] first:mt-0">
               <span className="block px-2 pb-[5px] text-[11px] text-faint">{group.label}</span>
               {group.items.map((item) =>

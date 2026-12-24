@@ -4,6 +4,8 @@ export interface User {
   id: string;
   email: string;
   name: string | null;
+  /** Only sent by /api/auth/me. Shows the admin billing link; the server checks the flag on every admin request. */
+  isPlatformAdmin?: boolean;
 }
 
 export interface Me {

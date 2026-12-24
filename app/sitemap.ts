@@ -8,6 +8,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/"), lastModified: newest, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/blog"), lastModified: newest, changeFrequency: "weekly", priority: 0.7 },
+    ...["/terms", "/privacy", "/refund-policy", "/cancellation-policy", "/digital-delivery", "/contact"].map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...POST_META.map((p) => ({
       url: absoluteUrl(postPath(p.slug)),
       lastModified: p.updated,

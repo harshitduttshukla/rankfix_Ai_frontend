@@ -4,12 +4,15 @@
  */
 
 import { fmtPostDate, POST_META, postPath } from "@/lib/blog-posts";
+import { AI_FEATURES_ENABLED as AI } from "@/lib/features";
 
 export const SITE = {
   name: "RankFix AI",
   title: "RankFix AI: fix the pages that are close to ranking",
-  description:
-    "RankFix finds your pages that are close to ranking in Google Search Console, writes the fix with AI, and nothing goes live until you approve it.",
+  // AI drafting is unfinished: it is only described once AI_FEATURES_ENABLED is on (lib/features.ts).
+  description: AI
+    ? "RankFix finds your pages that are close to ranking in Google Search Console, writes the fix with AI, and nothing goes live until you approve it."
+    : "RankFix audits your whole site, finds the pages close to ranking in Google Search Console, and shows the evidence behind every fix. Start on the Free plan.",
   docsUrl: "https://github.com/harshitduttshukla/RankFix-AI#readme",
 };
 
@@ -17,17 +20,17 @@ export const NAV = [
   { href: "/#free-check", label: "Free check" },
   { href: "/#audit", label: "Audit" },
   { href: "/#opportunities", label: "Opportunities" },
-  { href: "/#approvals", label: "Approvals" },
+  ...(AI ? [{ href: "/#approvals", label: "Approvals" }] : []),
   { href: "/#pricing", label: "Pricing" },
-] as const;
+];
 
 export const HERO = {
-  eyebrow: "Search Console · Site audit · Human approval",
+  eyebrow: AI ? "Search Console · Site audit · Human approval" : "Search Console · Site audit · Free SEO check",
   line1: "Close to page one.",
-  line2: "Fixed with your say-so.",
+  line2: AI ? "Fixed with your say-so." : "Know exactly what to fix.",
   sub: SITE.description,
   cta: { label: "Try RankFix", href: "/register" },
-  secondary: { label: "See how it works", href: "#timeline" },
+  secondary: AI ? { label: "See how it works", href: "#timeline" } : { label: "See the site audit", href: "#audit" },
   formLabel: "Check any page free, no sign-up",
   artLabel:
     "Illustration: many search-query lines flowing from the left into a single web page on the right, which is being ranked.",
@@ -89,8 +92,10 @@ export const FREE_AUDIT = {
 export const VALUE = {
   title: "You keep your site. We find what to fix.",
   body: [
-    "RankFix crawls your pages and reads your Search Console data. It tells you which pages are worth fixing and drafts the change.",
-    "You review it, publish it yourself, and RankFix checks the result.",
+    AI
+      ? "RankFix crawls your pages and reads your Search Console data. It tells you which pages are worth fixing and drafts the change."
+      : "RankFix crawls your pages and reads your Search Console data. It tells you which pages are worth fixing, and why.",
+    AI ? "You review it, publish it yourself, and RankFix checks the result." : "You make the change on your own site, your own way.",
   ],
 };
 
@@ -113,7 +118,9 @@ export const PRODUCT = {
   id: "opportunities",
   eyebrow: "Opportunities",
   title: "One page, one query, one fix.",
-  body: "Every suggestion shows the evidence behind it: the page, the query, its position and click-through rate. Then it shows exactly what would change.",
+  body: AI
+    ? "Every suggestion shows the evidence behind it: the page, the query, its position and click-through rate. Then it shows exactly what would change."
+    : "Every opportunity shows the evidence behind it: the page, the query, its position and click-through rate, and why it was flagged.",
   window: {
     url: "RankFix · Opportunities",
     page: "/blog/pricing-guide",
@@ -130,11 +137,17 @@ export const PRODUCT = {
     metaAfter: "Monthly SEO retainers usually cost $500–$5,000. See what drives the price and what you get at each level.",
     reason: "The page ranks for “seo pricing guide” but the title never says SEO or pricing ranges.",
   },
-  features: [
-    { title: "Audit the whole site", body: "70 technical checks on every page: broken links, duplicate titles, slow pages, redirects and more." },
-    { title: "Fix with AI", body: "Drafts are grounded in your Search Console queries and your page's own content. Claims it can't support are flagged." },
-    { title: "Verify after publish", body: "RankFix recrawls the page to confirm the change is live, then measures clicks against the earlier baseline." },
-  ],
+  features: AI
+    ? [
+        { title: "Audit the whole site", body: "70 technical checks on every page: broken links, duplicate titles, slow pages, redirects and more." },
+        { title: "Fix with AI", body: "Drafts are grounded in your Search Console queries and your page's own content. Claims it can't support are flagged." },
+        { title: "Verify after publish", body: "RankFix recrawls the page to confirm the change is live, then measures clicks against the earlier baseline." },
+      ]
+    : [
+        { title: "Audit the whole site", body: "70 technical checks on every page: broken links, duplicate titles, slow pages, redirects and more." },
+        { title: "Find pages close to ranking", body: "Search Console data is checked for low click-through, pages just below the top results, falling clicks and queries your headings miss." },
+        { title: "Export what you find", body: "Download audit issues and pages as CSV to share with your team or a developer." },
+      ],
 };
 
 export const AUDIT = {
@@ -218,12 +231,10 @@ export const EXAMPLES = {
 export const PRICING_COPY = {
   id: "pricing",
   eyebrow: "Pricing",
-  title: "Pay for the pages you check.",
-  body: "Move the slider to your site's size and pick a plan. The estimate updates as you go.",
-  pagesLabel: "Pages per website",
-  planLabel: "Plan",
-  perMonth: "per month",
-  cta: { label: "Start free during early access", href: "/register" },
+  title: "Every tool on every plan. Pay for more.",
+  body: "The Free plan includes every working SEO tool with small monthly limits. Paid plans raise the limits: more websites, bigger audits, longer Search Console history.",
+  currencyNote: "Prices in Indian rupees (INR).",
+  footnote: "Monthly limits reset on the 1st of each month (UTC), on yearly plans too. When a paid plan ends you move to Free and keep your data.",
 };
 
 /** Filled from lib/blog-posts.ts; the blog section and its nav link hide when there are no posts. */
@@ -246,7 +257,9 @@ export const FAQ = {
     },
     {
       q: "Will it change my site automatically?",
-      a: "No. RankFix never writes to your website. You approve each change, publish it yourself, and RankFix recrawls the page to check it went live.",
+      a: AI
+        ? "No. RankFix never writes to your website. You approve each change, publish it yourself, and RankFix recrawls the page to check it went live."
+        : "No. RankFix never writes to your website. It reads your pages and your Search Console data; you make any change yourself.",
     },
     {
       q: "Which sites work?",
@@ -254,11 +267,11 @@ export const FAQ = {
     },
     {
       q: "Is my data safe?",
-      a: "Search Console access is read-only and the token is stored encrypted. Each organisation's data is kept separate, and every approval is recorded in an audit log.",
+      a: "Search Console access is read-only and the token is stored encrypted. Each organisation's data is kept separate, and every change to your account is recorded in an audit log.",
     },
     {
       q: "Can I try it free?",
-      a: "Yes. Creating an account is free during early access. Paid plans are not live yet.",
+      a: "Yes. The Free plan costs nothing and has no time limit. Paid plans add more projects, websites, pages per crawl and monthly runs.",
     },
   ],
 };
@@ -270,9 +283,9 @@ export const FINAL_CTA = {
 };
 
 export const FOOTER = {
-  tagline: "Search Console evidence, AI drafts, human approval.",
+  tagline: AI ? "Search Console evidence, AI drafts, human approval." : "Site audits and Search Console evidence for the pages you already have.",
   groups: [
-    { title: "Product", links: [{ label: "Free SEO check", href: "/#free-check" }, { label: "Audit", href: "/#audit" }, { label: "Opportunities", href: "/#opportunities" }, { label: "Approvals", href: "/#approvals" }, { label: "Pricing", href: "/#pricing" }] },
+    { title: "Product", links: [{ label: "Free SEO check", href: "/#free-check" }, { label: "Audit", href: "/#audit" }, { label: "Opportunities", href: "/#opportunities" }, ...(AI ? [{ label: "Approvals", href: "/#approvals" }] : []), { label: "Pricing", href: "/#pricing" }] },
     {
       // Everything here is part of the free one-page check (/api/public/free-audits): no account needed. Each link opens the check form.
       title: "Free tools",
