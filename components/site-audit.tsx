@@ -317,7 +317,7 @@ export function ExplanationPanel({
                   {guide.data.steps.slice(0, Math.max(1, guide.data.steps.length - e.fix.length)).map((s) => <li key={s}>{s}</li>)}
                 </ol>
                 {/* Phase 2 hook: AI suggestions (via the approval flow) attach here when guide.ai.available is true. */}
-                <p className="mt-3 text-[11.5px] text-ink3" data-ai-hook={guide.data.ai.available ? "on" : "off"}>{guide.data.ai.reason}</p>
+                <span hidden data-ai-hook={guide.data.ai.available ? "on" : "off"} />
               </>
             )}
           </section>

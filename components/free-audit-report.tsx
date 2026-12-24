@@ -282,7 +282,7 @@ function Report({ id, r }: { id: string; r: FreeAuditReport }) {
             This was one page. Your site has more.
           </h2>
           <p className="mt-4 max-w-[36em] text-[16.5px] leading-relaxed opacity-75">
-            A free account crawls every page, saves each audit so you can see the score move, and finds the pages close to ranking in Search Console, with an AI-drafted fix you approve.
+            A free account crawls every page, saves each audit so you can see the score move, and finds the pages close to ranking in Search Console, with the evidence behind each one.
           </p>
         </div>
         <Link href="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-btn px-6 text-[15.5px] font-[580] text-on-brand no-underline hover:brightness-110">

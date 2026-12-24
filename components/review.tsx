@@ -46,7 +46,9 @@ const textareaClass =
 
 // ───────────────────────── Analysis ─────────────────────────
 
-function StateBanner({ review, canEdit, actions }: { review: ReviewPayload; canEdit: boolean; actions: ReviewActions }) {
+function StateBanner({ review, canEdit: canEditReview, actions, aiAvailable }: { review: ReviewPayload; canEdit: boolean; actions: ReviewActions; aiAvailable: boolean }) {
+  // Analyze buttons only when AI is usable on this plan; the server refuses AI requests otherwise anyway.
+  const canEdit = canEditReview && aiAvailable;
   const s: AnalysisState = review.analysisState;
   const busy = actions.analyze.isPending || actions.reanalyze.isPending;
   const analyzeBtn = (label: string, re: boolean) =>
@@ -164,11 +166,11 @@ function AnalysisBody({ a }: { a: Analysis }) {
   );
 }
 
-export function AnalysisPanel({ review, canEdit, actions }: { review: ReviewPayload; canEdit: boolean; actions: ReviewActions }) {
+export function AnalysisPanel({ review, canEdit, actions, aiAvailable }: { review: ReviewPayload; canEdit: boolean; actions: ReviewActions; aiAvailable: boolean }) {
   return (
     <Card title="AI analysis">
       <div className="space-y-4">
-        <StateBanner review={review} canEdit={canEdit} actions={actions} />
+        <StateBanner review={review} canEdit={canEdit} actions={actions} aiAvailable={aiAvailable} />
         {review.analysis && <AnalysisBody a={review.analysis} />}
       </div>
     </Card>
@@ -184,11 +186,14 @@ export function RecommendationCard({
   review,
   canEdit,
   actions,
+  aiAvailable,
 }: {
   rec: RecommendationReview;
   review: ReviewPayload;
   canEdit: boolean;
   actions: ReviewActions;
+  /** Requesting a new AI draft is hidden unless AI is usable on the plan. */
+  aiAvailable: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(null);
   const e = rec.effective;
@@ -224,7 +229,7 @@ export function RecommendationCard({
             <p className="max-h-32 overflow-auto whitespace-pre-wrap rounded border border-line2 bg-rail px-2 py-1.5">{rec.currentValue}</p>
           </div>
         )}
-        <DraftBlock rec={rec} canRegenerate={reviewable && analysisCurrent && rec.status !== "REJECTED"} actions={actions} />
+        <DraftBlock rec={rec} canRegenerate={aiAvailable && reviewable && analysisCurrent && rec.status !== "REJECTED"} actions={actions} />
         {rec.status === "REJECTED" && (
           <p className="text-[12.5px] text-ink2">
             Rejected: {rec.rejectionReason ? REJECT_LABEL[rec.rejectionReason] : "—"}

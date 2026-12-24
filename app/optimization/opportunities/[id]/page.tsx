@@ -7,6 +7,7 @@ import { PageStatusChip, pathOf } from "@/components/crawl-status";
 import { OpportunityStatusChip, Score, TYPE_HINT, TYPE_LABEL } from "@/components/opportunity";
 import { Button, Card, Chip, ErrorText } from "@/components/ui";
 import { AI_DISCLAIMER, AnalysisPanel, RecommendationCard } from "@/components/review";
+import { useAiAvailable } from "@/hooks/use-billing";
 import { useDismissOpportunity, useOpportunity } from "@/hooks/use-opportunities";
 import { useReview, useReviewActions } from "@/hooks/use-review";
 import { useCurrentProject } from "@/hooks/use-projects";
@@ -36,6 +37,9 @@ export default function OpportunityDetailPage() {
   // A proposed or applying opportunity is closed with "Abandon", which also ends any pending verification.
   const canReject = canEdit && o && o.status === "REVIEWED";
   const canAbandon = canEdit && Boolean(r?.canAbandon);
+  // AI is unfinished: its panel appears only when AI is usable on the plan, or to show an analysis that already exists.
+  const aiAvailable = useAiAvailable(current?.organizationId);
+  const showAi = Boolean(r && (aiAvailable || r.analysisState !== "NO_ANALYSIS" || r.recommendations.length > 0));
 
   return (
     <div className="space-y-6">
@@ -107,7 +111,7 @@ export default function OpportunityDetailPage() {
           <EvidenceCard evidence={o.evidence} />
           <Queries o={o} />
           {r && <PageVersionCard r={r} />}
-          {r && <AnalysisPanel review={r} canEdit={canEdit} actions={actions} />}
+          {r && showAi && <AnalysisPanel review={r} canEdit={canEdit} actions={actions} aiAvailable={aiAvailable} />}
           {r && r.recommendations.length > 0 && (
             <div className="space-y-3">
               <div>
@@ -115,7 +119,7 @@ export default function OpportunityDetailPage() {
                 <p className="mt-1 text-[12.5px] text-ink2">{AI_DISCLAIMER}</p>
               </div>
               {r.recommendations.map((rec) => (
-                <RecommendationCard key={rec.id} rec={rec} review={r} canEdit={canEdit} actions={actions} />
+                <RecommendationCard key={rec.id} rec={rec} review={r} canEdit={canEdit} actions={actions} aiAvailable={aiAvailable} />
               ))}
             </div>
           )}
@@ -365,7 +369,7 @@ function PageVersionCard({ r }: { r: ReviewPayload }) {
           </div>
         </div>
       ) : (
-        <p className="text-[13px] text-ink3">This page has no crawled content yet. Crawl the website before running AI analysis.</p>
+        <p className="text-[13px] text-ink3">This page has no crawled content yet. Crawl the website to see its content here.</p>
       )}
     </Card>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL_LINKS } from "@/lib/legal";
 import { FOOTER, SITE } from "./landing-content";
 import { Wordmark } from "./logo";
 import { Container } from "./primitives";
@@ -40,7 +41,14 @@ export function Footer() {
       </Container>
       <Container className="flex flex-wrap justify-between gap-4 border-t border-lp-line py-6 font-lp-mono text-[12px] text-lp-ink3">
         <span>© {new Date().getFullYear()} {SITE.name}</span>
-        <span>Read-only Search Console access · nothing published without approval</span>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
+          {LEGAL_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="text-lp-ink3 no-underline hover:text-lp-ink">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <span>Read-only Search Console access · we never edit your site</span>
       </Container>
     </footer>
   );

@@ -16,6 +16,7 @@ import { Safety } from "@/components/landing/safety";
 import { TimelineSection } from "@/components/landing/timeline-section";
 import { Value } from "@/components/landing/value";
 import { WorksWith } from "@/components/landing/works-with";
+import { AI_FEATURES_ENABLED } from "@/lib/features";
 
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
 };
 
-/** Structured data. No `offers`: prices are placeholders and must not be published to search engines. */
+/** Structured data. No `offers`: plans and prices are served by the API and can change without a redeploy. Unfinished AI features are never listed. */
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -44,9 +45,8 @@ const jsonLd = {
     "Lighthouse-style speed scores and Core Web Vitals",
     "Technical SEO site audit with 70 checks",
     "Google Search Console opportunity detection",
-    "AI-drafted titles, meta descriptions and sections",
-    "Human approval before any change",
-    "Recrawl verification and click measurement",
+    "CSV exports of audit issues and pages",
+    ...(AI_FEATURES_ENABLED ? ["AI-drafted titles, meta descriptions and sections", "Human approval before any change", "Recrawl verification and click measurement"] : []),
   ],
 };
 
@@ -67,11 +67,12 @@ export default function Home() {
         <WorksWith />
         <FreeCheck />
         <Value />
-        <TimelineSection />
+        {/* The week timeline, approvals and fix examples all show AI drafts: hidden until AI features are finished. */}
+        {AI_FEATURES_ENABLED && <TimelineSection />}
         <Product />
         <Audit />
-        <Safety />
-        <Examples />
+        {AI_FEATURES_ENABLED && <Safety />}
+        {AI_FEATURES_ENABLED && <Examples />}
         <Pricing />
         <Blog />
         <Faq />

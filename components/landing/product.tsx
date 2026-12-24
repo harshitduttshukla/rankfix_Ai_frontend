@@ -1,3 +1,4 @@
+import { AI_FEATURES_ENABLED } from "@/lib/features";
 import { PRODUCT } from "./landing-content";
 import { Container, MonoLabel, Section, SectionIntro, Window } from "./primitives";
 
@@ -10,9 +11,9 @@ export function Product() {
 
         <figure className="mt-14 lg:mt-20" data-reveal>
           <Window url={w.url}>
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div className={`grid grid-cols-1 ${AI_FEATURES_ENABLED ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : ""}`}>
               {/* Evidence */}
-              <div className="border-b border-lp-line p-6 sm:p-8 lg:border-b-0 lg:border-r">
+              <div className={`p-6 sm:p-8 ${AI_FEATURES_ENABLED ? "border-b border-lp-line lg:border-b-0 lg:border-r" : ""}`}>
                 <MonoLabel>Opportunity · low CTR on page two</MonoLabel>
                 <p className="mt-3 font-lp-mono text-[15px] font-[500] text-lp-ink">{w.page}</p>
                 <p className="mt-1 text-[14px] text-lp-ink2">
@@ -28,7 +29,8 @@ export function Product() {
                 </dl>
                 <p className="mt-6 border-t border-lp-line pt-4 text-[14px] leading-relaxed text-lp-ink2">{w.reason}</p>
               </div>
-              {/* Suggested change */}
+              {/* Suggested change: an AI draft, so only shown once AI features are on. */}
+              {AI_FEATURES_ENABLED && (
               <div className="p-6 sm:p-8">
                 <MonoLabel>Suggested change · AI draft</MonoLabel>
                 <div className="mt-4 space-y-5">
@@ -42,10 +44,11 @@ export function Product() {
                   <span className="ml-auto font-lp-mono text-[11px] text-lp-ink3">nothing is published until you do it</span>
                 </div>
               </div>
+              )}
             </div>
           </Window>
           <figcaption className="sr-only">
-            Example opportunity: {w.page} ranks at position 11.4 for “{w.query}” with 8,420 impressions and 0.9% CTR. Suggested title: {w.after}.
+            Example opportunity: {w.page} ranks at position 11.4 for “{w.query}” with 8,420 impressions and 0.9% CTR.{AI_FEATURES_ENABLED ? ` Suggested title: ${w.after}.` : ""}
           </figcaption>
         </figure>
 
