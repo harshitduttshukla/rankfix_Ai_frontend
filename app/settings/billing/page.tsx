@@ -382,7 +382,8 @@ function PlanAction({ plan, higher, o, catalog, onSelect, onNotice }: { plan: Pu
 
 function Confirm({ plan, interval, o, catalog, onClose, onNotice }: { plan: PublicPlan; interval: BillingInterval; o: BillingOverview; catalog: Catalog; onClose: () => void; onNotice: (n: { tone: Tone; text: string }) => void }) {
   const price = plan.prices[interval];
-  const [autoRenew, setAutoRenew] = useState(false);
+  // Razorpay subscriptions are the default when they are set up; the customer can untick it to pay for one period.
+  const [autoRenew, setAutoRenew] = useState(catalog.checkout.autoRenewEnabled);
   const pay = usePay(onNotice);
   const upgrade = !o.plan.isFree;
   if (!price) return null;

@@ -47,6 +47,20 @@ function loadScript(): Promise<void> {
   return loading;
 }
 
+/**
+ * The server re-checks the payment with Razorpay on every call, so asking again a few times covers a payment that is
+ * captured a moment after checkout closes, even when no webhook can reach this server (local testing).
+ */
+async function verifyUntilSettled(body: Parameters<typeof verifyPayment>[0]): Promise<VerifyResult> {
+  let result = await verifyPayment(body);
+  for (const wait of [2000, 3000, 5000, 10_000, 20_000]) {
+    if (result.status !== "pending") return result;
+    await new Promise((r) => setTimeout(r, wait));
+    result = await verifyPayment(body);
+  }
+  return result;
+}
+
 export type CheckoutOutcome = VerifyResult | { status: "dismissed"; lastError?: string };
 
 /** Opens Razorpay Checkout for a server-created session and resolves once the server has checked the result. */
@@ -71,7 +85,7 @@ export async function openCheckout(session: CheckoutSession): Promise<CheckoutOu
         ondismiss: () => resolve({ status: "dismissed", lastError }),
       },
       handler: (r: RazorpaySuccess) => {
-        verifyPayment({
+        verifyUntilSettled({
           razorpay_payment_id: r.razorpay_payment_id,
           razorpay_signature: r.razorpay_signature,
           ...(r.razorpay_order_id ? { razorpay_order_id: r.razorpay_order_id } : {}),
