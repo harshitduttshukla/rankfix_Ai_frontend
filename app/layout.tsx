@@ -13,6 +13,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "RankFix AI",
   description: "Improve existing blog pages using Google Search Console evidence",
+  // Link preview defaults for every page (WhatsApp, LinkedIn, Slack...). The image comes from app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: "RankFix AI",
+    locale: "en_IN",
+    title: "RankFix AI",
+    description: "Find the pages close to ranking in Google Search Console and fix them, with your approval.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL), alternates: { canonical: "/" } } : {}),
   title: SITE.title,
   description: SITE.description,
-  openGraph: { type: "website", siteName: SITE.name, title: SITE.title, description: SITE.description },
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_IN", url: "/", title: SITE.title, description: SITE.description },
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
 };
 
