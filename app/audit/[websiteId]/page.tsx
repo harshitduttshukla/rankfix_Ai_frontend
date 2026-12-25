@@ -128,7 +128,7 @@ function RunningCard({ overview, websiteId, canEdit }: { overview: AuditOverview
 
 type Tab = "all" | AuditSeverity;
 const TABS: { key: Tab; label: string }[] = [
-  { key: "all", label: "All issues" },
+  { key: "all", label: "Main issues" },
   { key: "CRITICAL", label: "Critical errors" },
   { key: "WARNING", label: "Warnings" },
   { key: "RECOMMENDATION", label: "Recommendations" },
@@ -137,19 +137,44 @@ const SEV_TEXT: Record<AuditSeverity, string> = { CRITICAL: "Critical error", WA
 const PASSED_PREVIEW = 10;
 const SEV_ORDER: Record<AuditSeverity, number> = { CRITICAL: 0, WARNING: 1, RECOMMENDATION: 2 };
 
+function IssueRow({ x, base, onExplain }: { x: AuditCheck; base: string; onExplain: () => void }) {
+  return (
+    <tr className="border-t border-line2 align-top">
+      <td className="px-[15px] py-3">
+        <span className="text-ink"><IssueTitle check={x} count={x.count - x.ignored} /></span>{" "}
+        <button onClick={onExplain} className="cursor-pointer whitespace-nowrap text-[12.5px] text-ink2 underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink">What is this and how do I fix it?</button>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-ink3">
+          <span>{SEV_TEXT[x.severity]}</span>
+          {x.added !== null && x.removed !== null && (x.added > 0 || x.removed > 0) && <span>Since last audit <Delta added={x.added} removed={x.removed} /></span>}
+          {x.ignored > 0 && <span>{fmtInt(x.ignored)} ignored</span>}
+          {x.skippedCount > 0 && <span>{fmtInt(x.skippedCount)} could not be checked</span>}
+          {x.note && <span>{x.note}</span>}
+          <span className="md:hidden">Difficulty: {LEVEL[x.difficulty]} · SEO impact: {LEVEL[x.impact]}</span>
+        </div>
+      </td>
+      <td className="whitespace-nowrap py-3 pr-4 text-right md:pr-8"><Link href={`${base}/issues/${x.type}`} className={`text-[13px] ${brandLink}`}>View Details →</Link></td>
+      <td className="hidden py-3 text-ink2 md:table-cell">{LEVEL[x.difficulty]}</td>
+      <td className="hidden py-3 pr-[15px] text-ink2 md:table-cell">{LEVEL[x.impact]}</td>
+    </tr>
+  );
+}
+
 function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; host: string }) {
   const a = o.audit;
   const c = o.counters!;
   const [tab, setTab] = useState<Tab>("all");
   const [explain, setExplain] = useState<AuditCheck | null>(null);
   const [showPassed, setShowPassed] = useState(false);
+  const [showRecs, setShowRecs] = useState(false);
   const failed = o.checks.filter((x) => x.status === "FAILED" && x.count - x.ignored > 0).sort((x, y) => SEV_ORDER[x.severity] - SEV_ORDER[y.severity] || y.pages - x.pages);
   const errored = o.checks.filter((x) => x.status === "ERROR");
   const passed = o.checks.filter((x) => x.status === "PASSED" || (x.status === "FAILED" && x.count - x.ignored === 0));
-  const shown = tab === "all" ? failed : failed.filter((x) => x.severity === tab);
+  // "Main issues": critical errors and warnings. Recommendations are folded below them so the first screen shows what matters.
+  const shown = tab === "all" ? failed.filter((x) => x.severity !== "RECOMMENDATION") : failed.filter((x) => x.severity === tab);
+  const recs = tab === "all" ? failed.filter((x) => x.severity === "RECOMMENDATION") : [];
   const passedShown = showPassed ? passed : passed.slice(0, PASSED_PREVIEW);
   const notApplicable = o.checks.filter((x) => x.status === "NOT_APPLICABLE").length;
-  const tabCount = (t: Tab) => (t === "all" ? failed.length : failed.filter((x) => x.severity === t).length);
+  const tabCount = (t: Tab) => (t === "all" ? failed.filter((x) => x.severity !== "RECOMMENDATION").length : failed.filter((x) => x.severity === t).length);
   const base = `/audit/${websiteId}/${a.id}`;
   const download = useDownload();
 
@@ -245,30 +270,32 @@ function Report({ o, websiteId, host }: { o: AuditOverview; websiteId: string; h
               <tr className="border-t border-line2"><td colSpan={4} className="px-[15px] py-4 text-[13px] text-ink2">No issues in this category.</td></tr>
             )}
             {shown.map((x) => (
-              <tr key={x.type} className="border-t border-line2 align-top">
-                <td className="px-[15px] py-3">
-                  <span className="text-ink"><IssueTitle check={x} count={x.count - x.ignored} /></span>{" "}
-                  <button onClick={() => setExplain(x)} className="cursor-pointer whitespace-nowrap text-[12.5px] text-ink2 underline decoration-line underline-offset-2 hover:text-ink hover:decoration-ink">What is this and how do I fix it?</button>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-ink3">
-                    <span>{SEV_TEXT[x.severity]}</span>
-                    {x.added !== null && x.removed !== null && (x.added > 0 || x.removed > 0) && <span>Since last audit <Delta added={x.added} removed={x.removed} /></span>}
-                    {x.ignored > 0 && <span>{fmtInt(x.ignored)} ignored</span>}
-                    {x.skippedCount > 0 && <span>{fmtInt(x.skippedCount)} could not be checked</span>}
-                    <span className="md:hidden">Difficulty: {LEVEL[x.difficulty]} · SEO impact: {LEVEL[x.impact]}</span>
-                  </div>
-                </td>
-                <td className="whitespace-nowrap py-3 pr-4 text-right md:pr-8"><Link href={`${base}/issues/${x.type}`} className={`text-[13px] ${brandLink}`}>View Details →</Link></td>
-                <td className="hidden py-3 text-ink2 md:table-cell">{LEVEL[x.difficulty]}</td>
-                <td className="hidden py-3 pr-[15px] text-ink2 md:table-cell">{LEVEL[x.impact]}</td>
-              </tr>
+              <IssueRow key={x.type} x={x} base={base} onExplain={() => setExplain(x)} />
             ))}
+            {recs.length > 0 && (
+              <tr className="border-t border-line2">
+                <td colSpan={4} className="px-[15px] py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowRecs((v) => !v)}
+                    aria-expanded={showRecs}
+                    className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-ink2 hover:text-ink"
+                  >
+                    <svg aria-hidden viewBox="0 0 24 24" className={`size-3.5 transition-transform ${showRecs ? "rotate-90" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                    {showRecs ? "Hide" : "Show"} {recs.length} recommendation{recs.length === 1 ? "" : "s"}
+                    <span className="font-normal text-ink3">· nice to have, lower SEO impact</span>
+                  </button>
+                </td>
+              </tr>
+            )}
+            {showRecs && recs.map((x) => <IssueRow key={x.type} x={x} base={base} onExplain={() => setExplain(x)} />)}
           </tbody>
         </table>
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line2 px-[15px] py-2.5">
           <Button variant="secondary" disabled={download.busy} onClick={() => download.run(exportUrl(websiteId, a.id), "site-audit-issues.csv")}>
             Export All
           </Button>
-          <span className="text-[12px] text-ink3">Showing {shown.length} of {failed.length} results</span>
+          <span className="text-[12px] text-ink3">Showing {shown.length + (showRecs ? recs.length : 0)} of {failed.length} results</span>
         </footer>
         <ErrorText error={download.error} />
       </section>

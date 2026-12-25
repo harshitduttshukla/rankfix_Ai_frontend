@@ -78,6 +78,7 @@ export default function IssueDetailsPage() {
           {data.grouped && <>, in <strong>{fmtInt(data.totalGroups)}</strong> groups that share the same {check.groupBy?.label.toLowerCase() ?? "value"}</>}.
         </p>
       )}
+      {check?.note && <p className="text-[13px] text-ink2">{check.note}{/[.!?]$/.test(check.note) ? "" : "."}</p>}
       {check?.truncated && <Banner tone="rest">Only the first rows of this issue were stored. The count above is the full number; export or fix these first and recrawl.</Banner>}
 
       <div className="flex flex-wrap items-center gap-2">
