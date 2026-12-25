@@ -580,3 +580,21 @@ html:has(.lp-root) {
     margin-top: 0.7em;
   }
 }
+
+/* Sign in / sign up inputs: keep the browser's autofill from painting its own (navy in dark mode) background,
+   and hide Edge's built-in reveal button so only our eye toggle shows. */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--rail) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+.auth-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset, 0 0 0 4px var(--brand-tint);
+}
+.auth-input::-ms-reveal,
+.auth-input::-ms-clear {
+  display: none;
+}
